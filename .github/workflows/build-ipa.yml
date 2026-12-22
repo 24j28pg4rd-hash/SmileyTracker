@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-ipa:
-    runs-on: macos-26-intel
+    runs-on: macos-15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,6 +20,7 @@ jobs:
 
       - name: Build unsigned iOS app
         run: |
+          set -euo pipefail
           xcodebuild \
             -project SmileyTracker.xcodeproj \
             -scheme SmileyTracker \
@@ -34,6 +35,8 @@ jobs:
 
       - name: Package IPA
         run: |
+          set -euo pipefail
+          rm -rf Payload SmileyTracker.ipa
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/SmileyTracker.app Payload/
           zip -r SmileyTracker.ipa Payload
@@ -43,3 +46,4 @@ jobs:
         with:
           name: SmileyTracker-ipa
           path: SmileyTracker.ipa
+          if-no-files-found: error
